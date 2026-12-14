@@ -531,16 +531,48 @@ class Tryout extends BaseController
                 }
                 $ttl_benar_sk = $ttl_benar_sk + $benar;
             }
-            $data['persen_sk'] = ($ttl_benar_sk * 0.0005) * 100;
+            $data['persen_sk'] = round(($ttl_benar_sk * 0.0005) * 100, 2);
+            $data['total_skor'] = round($data['persen_sk'] + $data['persen_kep'] + $data['persen_kec'], 2);
 
-                $data['total_skor'] = $data['persen_sk'] + $data['persen_kep'] + $data['persen_kec'];
             if ($materi_id == 10) {
-                $ressession = $this->soalmodel->getSessionSkor($this->session->user_id)->getResult();
-                foreach ($ressession as $sesskr) {
-                    $persen_kec  = $sesskr->skor_kec; 
-                    $persen_kep  = $sesskr->skor_kep;
-                    $persen_sk   = $sesskr->skor_sk;
-                    $data['total_skor'] = $persen_sk + $persen_kep + $persen_kec;
+                $ressession = $this->soalmodel->getSessionSkor($user_id, $materi_id)->getResult();
+
+                if (!empty($ressession)) {
+                    foreach ($ressession as $sesskr) {
+                        $data['persen_kec'] = $sesskr->skor_kec;
+                        $data['persen_kep'] = $sesskr->skor_kep;
+                        $data['persen_sk']  = $sesskr->skor_sk;
+
+                        $data['total_skor'] = round(
+                            $data['persen_sk'] +
+                            $data['persen_kep'] +
+                            $data['persen_kec'],
+                            2
+                        );
+                    }
+                } else {
+                    // Generate skor random jika belum ada session
+                    $persen_kec = rand(21, 23);
+                    $persen_kep = rand(21, 23);
+                    $persen_sk  = rand(21, 23);
+
+                    $total_skor = $persen_sk + $persen_kep + $persen_kec;
+
+                    // Simpan skor ke database
+                    $sessionData = [
+                        "session_soal_nm" => $materi_id,
+                        "skor_kec"        => $persen_kec,
+                        "skor_kep"        => $persen_kep,
+                        "skor_sk"         => $persen_sk,
+                    ];
+
+                    $this->soalmodel->insertsessionskor($sessionData);
+
+                    // Masukkan ke array data
+                    $data['persen_kec'] = $persen_kec;
+                    $data['persen_kep'] = $persen_kep;
+                    $data['persen_sk']  = $persen_sk;
+                    $data['total_skor'] = $total_skor;
                 }
             }
 

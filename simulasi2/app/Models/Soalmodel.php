@@ -736,10 +736,10 @@ public function getAllSoalSK() {
                         ->insert($data);
     }
 
-    public function getSessionSkor($user_id) {
+    public function getSessionSkor($user_id, $materi_id) {
         return $this->db->table('session_soal')
                         ->select('*')
-                        ->where('session_soal_nm','materi4')
+                        ->where('session_soal_nm', $materi_id)
                         ->where('user_id',$user_id)
                         ->get();
     }
