@@ -6,6 +6,7 @@
 
 # === Composer ===
 simulasi2/vendor/
+simulasi2/app/Config/App.php
 
 # === Cache & Logs ===
 simulasi2/writable/cache/*
